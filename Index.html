@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SandLine Game Download Hub</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --card: rgba(17, 24, 38, 0.78);
+      --border: rgba(125, 211, 252, 0.18);
+      --accent: #00d2ff;
+      --accent-2: #f59e0b;
+      --accent-hover: #5ce1ff;
+      --text: #f0f6fc;
+      --muted: #9fb0c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, sans-serif;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 64px;
+      overflow-x: hidden;
+    }
+
+    /* Multi-layer attractive background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(0, 210, 255, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(245, 158, 11, 0.20), transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.14), transparent 48%),
+        linear-gradient(160deg, #070a10 0%, #0d1524 52%, #121118 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+    }
+
+    /* Mouse-chasing tactical scope reticle */
+    .mouse-scope {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 68px;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate3d(-200px, -200px, 0) scale(1);
+      transition: opacity 0.2s ease;
+      will-change: transform;
+      filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.45));
+    }
+
+    .mouse-scope.active {
+      opacity: 0.92;
+    }
+
+    .mouse-scope.locking .scope-ring {
+      stroke: var(--accent-2);
+    }
+
+    .mouse-scope.locking .scope-dot {
+      fill: var(--accent-2);
+    }
+
+    @media (pointer: coarse) {
+      .mouse-scope {
+        display: none;
+      }
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      padding: 76px 0 56px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(0, 210, 255, 0.08) 0%, transparent 100%);
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, rgba(0, 210, 255, 0.18), rgba(245, 158, 11, 0.18));
+      color: var(--accent-hover);
+      border: 1px solid rgba(0, 210, 255, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 850;
+      letter-spacing: -0.8px;
+      margin-bottom: 12px;
+      background: linear-gradient(90deg, #ffffff 20%, #7dd3fc 65%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 1.12rem;
+      max-width: 650px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, #38bdf8 55%, var(--accent-2) 160%);
+      color: #041019;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 15px 34px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 10px 32px rgba(0, 210, 255, 0.32);
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 38px rgba(0, 210, 255, 0.45);
+    }
+
+    .hero-meta {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    section {
+      margin-top: 40px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      color: #e2f1ff;
+    }
+
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 210, 255, 0.48);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .file-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .btn-secondary {
+      display: block;
+      text-align: center;
+      background: rgba(0, 210, 255, 0.12);
+      color: #e6f7ff;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      padding: 11px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-hover);
+      background: rgba(0, 210, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    ul.clean-list {
+      list-style: none;
+    }
+
+    ul.clean-list li {
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.95rem;
+    }
+
+    ul.clean-list li:last-child {
+      border-bottom: none;
+    }
+
+    .spec-label {
+      color: #fbbf24;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 64px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2.15rem; }
+      header { padding: 54px 0 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mouse-scope" id="mouseScope" aria-hidden="true">
+    <svg viewBox="0 0 100 100" width="68" height="68" fill="none">
+      <circle class="scope-ring" cx="50" cy="50" r="30" stroke="#00d2ff" stroke-width="2" stroke-dasharray="12 6" />
+      <circle cx="50" cy="50" r="17" stroke="rgba(240, 246, 252, 0.5)" stroke-width="1.2" />
+      <circle class="scope-dot" cx="50" cy="50" r="2.8" fill="#00d2ff" />
+      <!-- Crosshair ticks -->
+      <line x1="50" y1="6" x2="50" y2="22" stroke="#00d2ff" stroke-width="2" />
+      <line x1="50" y1="78" x2="50" y2="94" stroke="#00d2ff" stroke-width="2" />
+      <line x1="6" y1="50" x2="22" y2="50" stroke="#00d2ff" stroke-width="2" />
+      <line x1="78" y1="50" x2="94" y2="50" stroke="#00d2ff" stroke-width="2" />
+      <!-- Corner brackets -->
+      <path d="M18 30 V18 H30" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M70 18 H82 V30" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M82 70 V82 H70" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M30 82 H18 V70" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="badge">v1.0.0 — Latest Release</div>
+      <h1>SandLine Game</h1>
+      <p class="tagline">
+        An Exciting Action Shooting Game Have Multiplayer And SinglePlayer. Grab The Latest Build Below via MediaFire
+      </p>
+      <a href="https://www.mediafire.com/file/g6nc6q0h1dbf2lu/Sandline-1.0.0-x64.exe" target="_blank" rel="noopener noreferrer" class="hero-btn">
+        Download v1.0.0 for Windows (MediaFire)
+      </a>
+      <div class="hero-meta">Windows 10/11 • .exe • 64-bit</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>All Downloads</h2>
+      <div class="download-grid">
+        <div class="card">
+          <div>
+            <h3>Windows PC (v1.0.0)</h3>
+            <div class="file-info">Format: .exe • Sandline-1.0.0-x64.exe • 64-bit</div>
+          </div>
+          <a href="https://www.mediafire.com/file/g6nc6q0h1dbf2lu/Sandline-1.0.0-x64.exe" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            Download via MediaFire
+          </a>
+        </div>
+
+        <div class="card">
+          <div>
+            <h3>Android APK (v1.0.0)</h3>
+            <div class="file-info">Format: .apk • Sandline.apk • Android</div>
+          </div>
+          <a href="https://www.mediafire.com/file/3mcylthewvxyjdg/Sandline.apk/file" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            Download via MediaFire
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>System Requirements</h2>
+        <ul class="clean-list">
+          <li><span class="spec-label">OS:</span> Windows 10 / 11 (64-bit) &amp; Android</li>
+          <li><span class="spec-label">Processor:</span> Dual-core 2.5 GHz or better</li>
+          <li><span class="spec-label">Memory:</span> 4 GB RAM minimum (8 GB recommended)</li>
+          <li><span class="spec-label">Storage:</span> 500 MB available space</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Latest Patch Notes</h2>
+        <ul class="clean-list">
+          <li>• Added new weapons, animations, and sound effects.</li>
+          <li>• Fixed frame-rate drops during heavy combat.</li>
+          <li>• Improved controller support and keybind options.</li>
+          <li>• Minor UI polish and bug fixes.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>How to Install</h2>
+        <ol style="margin-left: 20px; color: var(--muted); font-size: 0.95rem;">
+          <li>Click your platform's <strong>MediaFire</strong> button above to open the download page.</li>
+          <li>Click the blue <strong>Download</strong> button on MediaFire to save the file.</li>
+          <li><strong>Windows:</strong> Run <code>Sandline-1.0.0-x64.exe</code> and follow the setup prompts.</li>
+          <li><strong>Android:</strong> Open <code>Sandline.apk</code> from your Downloads folder (allow "Install unknown apps" for your browser if prompted).</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© 2026 My Studio. All files are hosted securely on MediaFire.</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const scope = document.getElementById("mouseScope");
+      if (!scope || window.matchMedia("(pointer: coarse)").matches) return;
+
+      const size = 68;
+      const half = size / 2;
+      let targetX = -200;
+      let targetY = -200;
+      let currentX = -200;
+      let currentY = -200;
+      let scale = 1;
+      let targetScale = 1;
+      let active = false;
+
+      window.addEventListener("pointermove", (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (!active) {
+          currentX = targetX;
+          currentY = targetY;
+          active = true;
+          scope.classList.add("active");
+        }
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", () => {
+        targetScale = 0.82;
+        scope.classList.add("locking");
+      });
+
+      window.addEventListener("pointerup", () => {
+        targetScale = 1;
+        scope.classList.remove("locking");
+      });
+
+      document.addEventListener("mouseleave", () => {
+        active = false;
+        scope.classList.remove("active");
+      });
+
+      function tick() {
+        const speed = 0.18;
+        currentX += (targetX - currentX) * speed;
+        currentY += (targetY - currentY) * speed;
+        scale += (targetScale - scale) * 0.25;
+
+        scope.style.transform =
+          `translate3d(${(currentX - half).toFixed(1)}px, ${(currentY - half).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
